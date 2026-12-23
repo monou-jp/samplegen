@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "samplegen"
+version = "1.0.0"
+description = "テーブル定義から、日本語のダミーデータを作るツール"
+readme = "README.md"
+requires-python = ">=3.7"
+authors = [{ name = "門王" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://monou-jp.github.io/samplegen/"
+Repository = "https://github.com/monou-jp/samplegen"
+
+[project.scripts]
+samplegen = "samplegen:main"
+
+[tool.setuptools]
+py-modules = ["samplegen"]

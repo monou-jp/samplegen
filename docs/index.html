@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>samplegen | テーブル定義から、日本語のダミーデータを作るツール</title><meta name="description" content="デモや画面確認に、本物の顧客データは使えません。samplegen は、氏名とフリガナと性別、住所と都道府県のように、つじつまの合った架空のデータを作ります。SQLite なら、テーブル定義を読んでそのまま入れられます。">
+<style>
+:root{--ink:#1b2a36;--sub:#526371;--line:#d3dbe2;--soft:#f3f6f8;--key:#0b5c7a}*{box-sizing:border-box}html{scroll-padding-top:1rem}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.8 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}.w{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+.top{background:var(--key);color:#fff;padding:2.75rem 0 2.25rem}.top h1{margin:0;font:700 2.5rem/1.2 Consolas,Menlo,monospace}.top p{margin:.6rem 0 0;max-width:46em}.top .t{font-size:1.2rem;font-weight:700}.top .meta{font-size:.92rem;opacity:.9}.top nav{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem 1.4rem}.top a{color:#fff}
+.lay{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:2.5rem}.toc{position:sticky;top:1rem;align-self:start;margin-top:3rem;display:flex;flex-direction:column;gap:.35rem;font-size:.95rem}.toc a,main a,footer a{color:var(--key)}.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+h2{font-size:1.45rem;line-height:1.4;margin:3rem 0 .9rem}li{margin:.3rem 0}pre{margin:0;padding:.8rem 1rem;background:#16222c;color:#e8eef3;overflow:auto;border-radius:.45rem;font:.88rem/1.7 Consolas,Menlo,monospace}code{font-family:Consolas,Menlo,monospace}:not(pre)>code{background:var(--soft);padding:.1em .35em;border-radius:.25em;overflow-wrap:anywhere}
+.scroll,.shot{overflow-x:auto}.flow{width:100%;min-width:42rem;display:block}figure{margin:0 0 2rem}figcaption{font-weight:700;margin-bottom:.5rem}.shot img{display:block;max-width:100%;height:auto}
+dl{margin:0;border-top:1px solid var(--line)}dl div{display:grid;grid-template-columns:14rem 1fr;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--line)}dt{font-weight:700}dd{margin:0}.cmds p{margin:0 0 .3rem}.cmds>div{margin-bottom:1.1rem}
+footer{margin-top:4rem!important;padding-top:1.5rem!important;padding-bottom:2.5rem!important;border-top:1px solid var(--line);color:var(--sub)}a:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+@media(max-width:52rem){.lay{display:block}.toc{position:static;margin-top:1.5rem;flex-direction:row;flex-wrap:wrap;gap:.3rem 1rem}dl div{grid-template-columns:1fr;gap:0}.shot img{max-width:none;width:46rem}.top h1{font-size:2rem}}
+</style></head><body>
+<header class="top"><div class="w"><h1>samplegen</h1><p class="t">テーブル定義から、日本語のダミーデータを作るツール</p><p>デモや画面確認に、本物の顧客データは使えません。samplegen は、氏名とフリガナと性別、住所と都道府県のように、つじつまの合った架空のデータを作ります。SQLite なら、テーブル定義を読んでそのまま入れられます。</p><p class="meta">Python 3.7 以上 / 1ファイル / 追加のライブラリ不要 / BSD 3-Clause</p><nav><a href="https://github.com/monou-jp/samplegen">GitHub</a><a href="https://raw.githubusercontent.com/monou-jp/samplegen/main/samplegen.py">samplegen.py を開く</a></nav></div></header>
+<div class="w lay"><nav class="toc" aria-label="目次"><a href="#use">こんなときに</a><a href="#flow">使い方の流れ</a><a href="#install">用意するもの</a><a href="#screen">画面の例</a><a href="#feat">機能</a><a href="#cmd">コマンド</a><a href="#notes">注意点</a></nav><main>
+<h2 id="use">こんなときに</h2><ul><li>デモ環境に、それらしいデータを入れたい</li><li>件数が多いときの画面や速度を確かめたい</li><li>営業資料の画面写真を、架空のデータで撮りたい</li><li>CSV の取り込み機能を試したい</li></ul>
+<h2 id="flow">使い方の流れ</h2><div class="scroll"><img class="flow" src="img/flow.svg" alt="選ぶ（用意された型・自分で決めた列・既存の DB） → 見る（まず見本が表示される） → 出す（CSV・JSON・SQL、または DB へ直接）"></div>
+<h2 id="install">用意するもの</h2><p>Python 3.7 以上と、<code>samplegen.py</code> の1ファイルだけです。使いたい場所に置いてください。</p><pre class="solo"><code>curl -O https://raw.githubusercontent.com/monou-jp/samplegen/main/samplegen.py</code></pre><p>コマンドとして入れることもできます。</p><pre class="solo"><code>python -m pip install git+https://github.com/monou-jp/samplegen</code></pre>
+<h2 id="screen">画面の例</h2><figure><figcaption>用意された型で作る</figcaption><div class="shot"><img src="img/preset.png" alt="用意された型で作るの画面。患者番号  氏名         フリガナ           性別  生年月日    年齢  郵便番号  住所                     電話番号       病棟
+  --------  -----------  -----------------  ----  ----------  ----  --------  -----------------------  -------------  ---------
+  00001     小林 さくら  コバヤシ サクラ    女    1977-03-17  49    000-9516  沖縄県那覇市仮名町1-30…  " loading="lazy"></div></figure><figure><figcaption>DB の定義から作る</figcaption><div class="shot"><img src="img/db.png" alt="DB の定義から作るの画面。■ staff（50 行）
+  staff_no=id、name=name、kana=kana、dept=dept、joined_date=date
+  staff_no  name       kana             dept    joined_date
+  --------  ---------  ---------------  ------  -----------
+  00001     田中 大輔  タナカ ダイスケ  人事部  2026-11-08
+  00002     林 直樹    ハヤシ ナオキ    人事部  2026-03-09
+  00003     前" loading="lazy"></div></figure><figure><figcaption>列を自分で決める</figcaption><div class="shot"><img src="img/columns.png" alt="列を自分で決めるの画面。会社                    担当       和暦             区分
+  ----------------------  ---------  ---------------  ----
+  株式会社例示商事        山本 愛    平成10年7月10日  継続
+  テスト建設有限会社      田中 拓也  昭和49年1月9日   新規
+  テスト運輸合同会社      鈴木 蓮    平成7年3月10日   継続
+  株式会社架空システム    橋本 愛    平成2年12月1日   継続
+  株式会社ひながた不動産  山崎 和子  平成7年1月18日  " loading="lazy"></div></figure>
+<h2 id="feat">機能</h2><dl><div><dt>つじつまが合う</dt><dd>氏名・フリガナ・性別・メール、住所と都道府県、生年月日と年齢</dd></div><div><dt>DB の定義を読む</dt><dd>列名と型から種類を推測。外部キー・UNIQUE・選択肢の制約も守る</dd></div><div><dt>本番を守る</dt><dd>--write を付けるまで入れない。データのある表には、指定しない限り触らない</dd></div><div><dt>日本の業務向け</dt><dd>フリガナ、和暦、郵便番号、病棟、診療科、株式会社の前後など</dd></div><div><dt>実在と重なりにくい</dt><dd>example.com のメール、0000 局の電話番号、架空の町名</dd></div><div><dt>同じデータを再現</dt><dd>--seed と --today を付けると、毎回同じ結果になる</dd></div></dl>
+<h2 id="cmd">コマンド</h2><div class="cmds"><div><p>用意された型で CSV を作る（patients / staff / customers / orders）</p><pre class="solo"><code>python3 samplegen.py --preset patients -n 100 -o patients.csv</code></pre></div><div><p>列を自分で決める</p><pre class="solo"><code>python3 samplegen.py --columns &quot;番号:id,氏名:name,状態:choice(受付|完了)&quot;</code></pre></div><div><p>DB の定義から作り、見本を表示する</p><pre class="solo"><code>python3 samplegen.py --db app.db -n 50</code></pre></div><div><p>実際に DB へ入れる</p><pre class="solo"><code>python3 samplegen.py --db app.db -n 50 --write</code></pre></div><div><p>表と列を指定する</p><pre class="solo"><code>python3 samplegen.py --db app.db --table orders --set &quot;status=choice(受付|完了)&quot; --write</code></pre></div><div><p>Shift_JIS で出す</p><pre class="solo"><code>python3 samplegen.py --preset staff --encoding cp932 -o staff.csv</code></pre></div><div><p>使える種類の一覧</p><pre class="solo"><code>python3 samplegen.py --types</code></pre></div></div>
+
+<h2 id="notes">注意点</h2><ul><li>氏名は、よくある姓と名の組み合わせです。<strong>実在の人と偶然同じになることはあります。</strong> 気になる場面では <code>--mark</code> で「（見本）」を付けてください。</li><li>都道府県と市区町村は実在の名前で、その先の町名は架空です。</li><li>郵便番号は 000 から始まる、実在しない番号です。住所検索では見つかりません。</li><li>パスワードの列には、どのパスワードとも一致しない文字列を入れます。ログイン用の利用者は別に作ってください。</li><li>DB から読めるのは SQLite だけです。ほかの DB には、--columns と .sql 出力を使ってください。</li></ul>
+</main></div><footer class="w"><p>BSD 3-Clause License / 制作: <a href="https://monou.jp">門王</a></p></footer></body></html>
