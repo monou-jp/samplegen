@@ -1,39 +1,413 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>samplegen | テーブル定義から、日本語のダミーデータを作るツール</title><meta name="description" content="デモや画面確認に、本物の顧客データは使えません。samplegen は、氏名とフリガナと性別、住所と都道府県のように、つじつまの合った架空のデータを作ります。SQLite なら、テーブル定義を読んでそのまま入れられます。">
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>samplegen | テーブル定義から、日本語のダミーデータを作るツール</title>
+<meta name="description" content="氏名とフリガナと性別、住所と都道府県、生年月日と年齢がつじつまの合う、架空の日本語データを作るツール。SQLite の DB に直接入れたり、MySQL・PostgreSQL の CREATE TABLE 文から INSERT 文を作ったりできます。Python 1ファイル、追加ライブラリ不要。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b5c7a">
+<link rel="canonical" href="https://monou-jp.github.io/samplegen/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="samplegen | テーブル定義から、日本語のダミーデータを作るツール">
+<meta property="og:description" content="つじつまの合う架空の日本語データを、CSV・JSON・SQL や SQLite の DB へ。Python 1ファイル、追加ライブラリ不要。">
+<meta property="og:url" content="https://monou-jp.github.io/samplegen/">
+<meta property="og:image" content="https://monou-jp.github.io/samplegen/img/ogp.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5c7a'/%3E%3Cpath d='M7 10h18M7 16h18M7 22h12' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-:root{--ink:#1b2a36;--sub:#526371;--line:#d3dbe2;--soft:#f3f6f8;--key:#0b5c7a}*{box-sizing:border-box}html{scroll-padding-top:1rem}
-body{margin:0;color:var(--ink);background:#fff;font:16px/1.8 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}.w{max-width:72rem;margin:0 auto;padding:0 1.25rem}
-.top{background:var(--key);color:#fff;padding:2.75rem 0 2.25rem}.top h1{margin:0;font:700 2.5rem/1.2 Consolas,Menlo,monospace}.top p{margin:.6rem 0 0;max-width:46em}.top .t{font-size:1.2rem;font-weight:700}.top .meta{font-size:.92rem;opacity:.9}.top nav{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem 1.4rem}.top a{color:#fff}
-.lay{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:2.5rem}.toc{position:sticky;top:1rem;align-self:start;margin-top:3rem;display:flex;flex-direction:column;gap:.35rem;font-size:.95rem}.toc a,main a,footer a{color:var(--key)}.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
-h2{font-size:1.45rem;line-height:1.4;margin:3rem 0 .9rem}li{margin:.3rem 0}pre{margin:0;padding:.8rem 1rem;background:#16222c;color:#e8eef3;overflow:auto;border-radius:.45rem;font:.88rem/1.7 Consolas,Menlo,monospace}code{font-family:Consolas,Menlo,monospace}:not(pre)>code{background:var(--soft);padding:.1em .35em;border-radius:.25em;overflow-wrap:anywhere}
-.scroll,.shot{overflow-x:auto}.flow{width:100%;min-width:42rem;display:block}figure{margin:0 0 2rem}figcaption{font-weight:700;margin-bottom:.5rem}.shot img{display:block;max-width:100%;height:auto}
-dl{margin:0;border-top:1px solid var(--line)}dl div{display:grid;grid-template-columns:14rem 1fr;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--line)}dt{font-weight:700}dd{margin:0}.cmds p{margin:0 0 .3rem}.cmds>div{margin-bottom:1.1rem}
-footer{margin-top:4rem!important;padding-top:1.5rem!important;padding-bottom:2.5rem!important;border-top:1px solid var(--line);color:var(--sub)}a:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
-@media(max-width:52rem){.lay{display:block}.toc{position:static;margin-top:1.5rem;flex-direction:row;flex-wrap:wrap;gap:.3rem 1rem}dl div{grid-template-columns:1fr;gap:0}.shot img{max-width:none;width:46rem}.top h1{font-size:2rem}}
-</style></head><body>
-<header class="top"><div class="w"><h1>samplegen</h1><p class="t">テーブル定義から、日本語のダミーデータを作るツール</p><p>デモや画面確認に、本物の顧客データは使えません。samplegen は、氏名とフリガナと性別、住所と都道府県のように、つじつまの合った架空のデータを作ります。SQLite なら、テーブル定義を読んでそのまま入れられます。</p><p class="meta">Python 3.7 以上 / 1ファイル / 追加のライブラリ不要 / BSD 3-Clause</p><nav><a href="https://github.com/monou-jp/samplegen">GitHub</a><a href="https://raw.githubusercontent.com/monou-jp/samplegen/main/samplegen.py">samplegen.py を開く</a></nav></div></header>
-<div class="w lay"><nav class="toc" aria-label="目次"><a href="#use">こんなときに</a><a href="#flow">使い方の流れ</a><a href="#install">用意するもの</a><a href="#screen">画面の例</a><a href="#feat">機能</a><a href="#cmd">コマンド</a><a href="#notes">注意点</a></nav><main>
-<h2 id="use">こんなときに</h2><ul><li>デモ環境に、それらしいデータを入れたい</li><li>件数が多いときの画面や速度を確かめたい</li><li>営業資料の画面写真を、架空のデータで撮りたい</li><li>CSV の取り込み機能を試したい</li></ul>
-<h2 id="flow">使い方の流れ</h2><div class="scroll"><img class="flow" src="img/flow.svg" alt="選ぶ（用意された型・自分で決めた列・既存の DB） → 見る（まず見本が表示される） → 出す（CSV・JSON・SQL、または DB へ直接）"></div>
-<h2 id="install">用意するもの</h2><p>Python 3.7 以上と、<code>samplegen.py</code> の1ファイルだけです。使いたい場所に置いてください。</p><pre class="solo"><code>curl -O https://raw.githubusercontent.com/monou-jp/samplegen/main/samplegen.py</code></pre><p>コマンドとして入れることもできます。</p><pre class="solo"><code>python -m pip install git+https://github.com/monou-jp/samplegen</code></pre>
-<h2 id="screen">画面の例</h2><figure><figcaption>用意された型で作る</figcaption><div class="shot"><img src="img/preset.png" alt="用意された型で作るの画面。患者番号  氏名         フリガナ           性別  生年月日    年齢  郵便番号  住所                     電話番号       病棟
-  --------  -----------  -----------------  ----  ----------  ----  --------  -----------------------  -------------  ---------
-  00001     小林 さくら  コバヤシ サクラ    女    1977-03-17  49    000-9516  沖縄県那覇市仮名町1-30…  " loading="lazy"></div></figure><figure><figcaption>DB の定義から作る</figcaption><div class="shot"><img src="img/db.png" alt="DB の定義から作るの画面。■ staff（50 行）
-  staff_no=id、name=name、kana=kana、dept=dept、joined_date=date
-  staff_no  name       kana             dept    joined_date
-  --------  ---------  ---------------  ------  -----------
-  00001     田中 大輔  タナカ ダイスケ  人事部  2026-11-08
-  00002     林 直樹    ハヤシ ナオキ    人事部  2026-03-09
-  00003     前" loading="lazy"></div></figure><figure><figcaption>列を自分で決める</figcaption><div class="shot"><img src="img/columns.png" alt="列を自分で決めるの画面。会社                    担当       和暦             区分
-  ----------------------  ---------  ---------------  ----
-  株式会社例示商事        山本 愛    平成10年7月10日  継続
-  テスト建設有限会社      田中 拓也  昭和49年1月9日   新規
-  テスト運輸合同会社      鈴木 蓮    平成7年3月10日   継続
-  株式会社架空システム    橋本 愛    平成2年12月1日   継続
-  株式会社ひながた不動産  山崎 和子  平成7年1月18日  " loading="lazy"></div></figure>
-<h2 id="feat">機能</h2><dl><div><dt>つじつまが合う</dt><dd>氏名・フリガナ・性別・メール、住所と都道府県、生年月日と年齢</dd></div><div><dt>DB の定義を読む</dt><dd>列名と型から種類を推測。外部キー・UNIQUE・選択肢の制約も守る</dd></div><div><dt>本番を守る</dt><dd>--write を付けるまで入れない。データのある表には、指定しない限り触らない</dd></div><div><dt>日本の業務向け</dt><dd>フリガナ、和暦、郵便番号、病棟、診療科、株式会社の前後など</dd></div><div><dt>実在と重なりにくい</dt><dd>example.com のメール、0000 局の電話番号、架空の町名</dd></div><div><dt>同じデータを再現</dt><dd>--seed と --today を付けると、毎回同じ結果になる</dd></div></dl>
-<h2 id="cmd">コマンド</h2><div class="cmds"><div><p>用意された型で CSV を作る（patients / staff / customers / orders）</p><pre class="solo"><code>python3 samplegen.py --preset patients -n 100 -o patients.csv</code></pre></div><div><p>列を自分で決める</p><pre class="solo"><code>python3 samplegen.py --columns &quot;番号:id,氏名:name,状態:choice(受付|完了)&quot;</code></pre></div><div><p>DB の定義から作り、見本を表示する</p><pre class="solo"><code>python3 samplegen.py --db app.db -n 50</code></pre></div><div><p>実際に DB へ入れる</p><pre class="solo"><code>python3 samplegen.py --db app.db -n 50 --write</code></pre></div><div><p>表と列を指定する</p><pre class="solo"><code>python3 samplegen.py --db app.db --table orders --set &quot;status=choice(受付|完了)&quot; --write</code></pre></div><div><p>Shift_JIS で出す</p><pre class="solo"><code>python3 samplegen.py --preset staff --encoding cp932 -o staff.csv</code></pre></div><div><p>使える種類の一覧</p><pre class="solo"><code>python3 samplegen.py --types</code></pre></div></div>
+:root{--ink:#1b2a36;--sub:#526371;--line:#d3dbe2;--soft:#f3f6f8;--bg:#fff;--card:#fff;--key:#0b5c7a;--key-ink:#fff;--accent:#e0f0f5;--code:#16222c;--code-ink:#e8eef3;--ok:#1f7a4d;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--ink:#e3eaef;--sub:#9fb0bd;--line:#2c3c48;--soft:#1a2731;--bg:#111b22;--card:#16222c;--key:#5cb8d9;--key-ink:#0b1d26;--accent:#163543;--code:#0b141a;--code-ink:#e8eef3;--ok:#6fd39a;--warn:#f0c060}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.85 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--key)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+img{max-width:100%;height:auto}
+.w{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+code,pre{font-family:"BIZ UDGothic",Consolas,Menlo,monospace}
+:not(pre)>code{background:var(--soft);padding:.1em .4em;border-radius:.3em;font-size:.92em;overflow-wrap:anywhere}
 
-<h2 id="notes">注意点</h2><ul><li>氏名は、よくある姓と名の組み合わせです。<strong>実在の人と偶然同じになることはあります。</strong> 気になる場面では <code>--mark</code> で「（見本）」を付けてください。</li><li>都道府県と市区町村は実在の名前で、その先の町名は架空です。</li><li>郵便番号は 000 から始まる、実在しない番号です。住所検索では見つかりません。</li><li>パスワードの列には、どのパスワードとも一致しない文字列を入れます。ログイン用の利用者は別に作ってください。</li><li>DB から読めるのは SQLite だけです。ほかの DB には、--columns と .sql 出力を使ってください。</li></ul>
-</main></div><footer class="w"><p>BSD 3-Clause License / 制作: <a href="https://monou.jp">門王</a></p></footer></body></html>
+/* ナビ */
+.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .w{display:flex;align-items:center;gap:1.5rem;height:3.6rem}
+.brand{font:700 1.2rem/1 Consolas,Menlo,monospace;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:.5rem}
+.brand svg{width:1.5rem;height:1.5rem}
+.nav nav{display:flex;gap:1.25rem;margin-left:auto;font-size:.93rem}.nav nav a{color:var(--sub);text-decoration:none}.nav nav a:hover{color:var(--key)}
+.gh{display:inline-flex;align-items:center;gap:.35rem}
+
+/* 冒頭 */
+.hero{padding:4rem 0 3rem;background:linear-gradient(180deg,var(--accent),var(--bg))}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:3rem;align-items:center}
+.hero h1{margin:0;font-size:clamp(2rem,4.2vw,2.9rem);line-height:1.3;letter-spacing:.01em}
+.hero h1 span{color:var(--key)}
+.lead{font-size:1.08rem;color:var(--sub);margin:1.2rem 0 1.6rem}
+.badges{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.6rem;padding:0;list-style:none}
+.badges li{font-size:.82rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--sub)}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.3rem;border-radius:.55rem;font-weight:700;text-decoration:none;border:2px solid var(--key)}
+.btn.main{background:var(--key);color:var(--key-ink)}.btn.sub{color:var(--key)}
+.shot{border-radius:14px;box-shadow:0 18px 40px rgba(11,40,60,.18);display:block}
+.hero-shot{overflow-x:auto;border-radius:14px}
+
+/* 節 */
+section{padding:4.5rem 0}section+section{border-top:1px solid var(--line)}
+.eyebrow{font-size:.85rem;font-weight:700;letter-spacing:.12em;color:var(--key);margin:0}
+h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.4;margin:.3rem 0 1rem}
+h3{font-size:1.15rem;margin:0 0 .4rem}
+.intro{color:var(--sub);max-width:46rem;margin:0 0 2rem}
+
+/* 悩み → 解決 */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem;align-items:center}
+.photo{margin:0}.photo img{border-radius:14px;display:block;aspect-ratio:4/3;object-fit:cover;width:100%}
+.photo figcaption{font-size:.78rem;color:var(--sub);margin-top:.4rem}
+.pains{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.pains li{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.9rem 1rem}
+.pains .p{color:var(--sub);font-size:.95rem}.pains .s{font-weight:700;font-size:.95rem}.pains .arr{color:var(--key);font-weight:700}
+
+/* カード */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr));gap:1.1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1.3rem 1.3rem 1.1rem}
+.card p{margin:0;color:var(--sub);font-size:.95rem}
+.ico{width:2.4rem;height:2.4rem;border-radius:.6rem;background:var(--accent);color:var(--key);display:grid;place-items:center;margin-bottom:.8rem}
+.ico svg{width:1.3rem;height:1.3rem}
+
+/* 使い方 */
+.flow{display:block;width:100%;min-width:40rem;background:#fff;border-radius:.8rem}
+.scroll{overflow-x:auto;margin-bottom:2.5rem}
+.mode{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:2rem;align-items:start;padding:2rem 0;border-top:1px dashed var(--line)}
+.mode p{margin:.2rem 0 .9rem;color:var(--sub)}
+.mode ul{margin:.6rem 0 0;padding-left:1.2rem;color:var(--sub);font-size:.95rem}
+.tag{display:inline-block;font:700 .8rem/1 Consolas,monospace;background:var(--key);color:var(--key-ink);padding:.3rem .55rem;border-radius:.35rem;margin-bottom:.5rem}
+.mode .imgwrap{overflow-x:auto;border-radius:14px}
+
+/* コード */
+.code{position:relative;margin:.5rem 0}
+.code pre{margin:0;padding:.85rem 3.6rem .85rem 1rem;background:var(--code);color:var(--code-ink);border-radius:.55rem;overflow-x:auto;font-size:.86rem;line-height:1.75}
+.code pre .c{color:#7f93a2}
+.copy{position:absolute;top:.45rem;right:.45rem;font:.75rem/1 sans-serif;padding:.4rem .55rem;border-radius:.35rem;border:1px solid #3a4c5a;background:#22313d;color:#cfdbe3;cursor:pointer}
+.copy:hover{background:#2c3e4c}
+
+/* 表 */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:.7rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:38rem}
+th,td{text-align:left;padding:.6rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-weight:700}tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+
+/* 安全 */
+.safe{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:.9rem}
+.safe li{padding:1rem 1.1rem 1rem 3rem;position:relative;background:var(--card);border:1px solid var(--line);border-radius:.7rem;font-size:.95rem;color:var(--sub)}
+.safe li b{display:block;color:var(--ink)}
+.safe li::before{content:"";position:absolute;left:1rem;top:1.2rem;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2L4.6 10l1.4-1.4 2.8 2.8 5.2-5.2 1.4 1.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2L4.6 10l1.4-1.4 2.8 2.8 5.2-5.2 1.4 1.4z'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* よくある質問 */
+details{border:1px solid var(--line);border-radius:.7rem;background:var(--card);margin-bottom:.7rem}
+summary{cursor:pointer;padding:1rem 1.2rem;font-weight:700;list-style:none;position:relative;padding-right:2.5rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:1.2rem;top:.85rem;font-size:1.3rem;color:var(--key)}
+details[open] summary::after{content:"−"}
+details>div{padding:0 1.2rem 1rem;color:var(--sub)}details>div p{margin:.2rem 0 .6rem}
+
+.install{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1.2rem}
+.note{font-size:.9rem;color:var(--sub);margin:.4rem 0 0}
+
+footer{border-top:1px solid var(--line);padding:2.2rem 0 3rem;color:var(--sub);font-size:.88rem}
+footer .w{display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between}
+footer p{margin:.2rem 0}
+
+@media (max-width:56rem){
+  .hero .w,.split,.mode{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-top:2.5rem}
+  .nav nav a.hide-sm{display:none}
+  .pains li{grid-template-columns:1fr;gap:.2rem}.pains .arr{transform:rotate(90deg);justify-self:start}
+}
+@media (max-width:30rem){.nav nav{gap:.9rem;font-size:.88rem}.nav nav a[href="#how"]{display:none}.btn{flex:1 1 100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="w">
+    <a class="brand" href="#top" aria-label="samplegen トップへ"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b5c7a"/><path d="M7 10h18M7 16h18M7 22h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>samplegen</a>
+    <nav aria-label="ページ内の移動">
+      <a href="#why" class="hide-sm">できること</a>
+      <a href="#how">使い方</a>
+      <a href="#install">はじめる</a>
+      <a href="#types" class="hide-sm">種類</a>
+      <a href="#faq" class="hide-sm">質問</a>
+      <a class="gh" href="https://github.com/monou-jp/samplegen"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div class="w">
+    <div>
+      <h1>テーブル定義から、<br><span>日本語のダミーデータ</span>を作る</h1>
+      <p class="lead">デモや画面確認に、本物の顧客データは使えません。samplegen は、氏名とフリガナと性別、住所と都道府県、生年月日と年齢のように、<strong>つじつまの合った架空のデータ</strong>を作るコマンドです。</p>
+      <ul class="badges" aria-label="特長">
+        <li>Python 3.8 以上</li><li>1ファイル</li><li>追加ライブラリ不要</li><li>SQLite に直接</li><li>MySQL・PostgreSQL の seed も</li><li>BSD 3-Clause</li>
+      </ul>
+      <div class="cta">
+        <a class="btn main" href="#install">今すぐ試す</a>
+        <a class="btn sub" href="https://github.com/monou-jp/samplegen">GitHub で見る</a>
+      </div>
+    </div>
+    <div class="hero-shot"><img class="shot" src="img/preset.png" width="1208" height="488" alt="samplegen --preset patients -n 8 を実行した画面。患者番号・氏名・フリガナ・性別・生年月日・年齢・郵便番号・住所・電話番号・病棟の列に、加藤 愛（カトウ アイ、女、19歳）などの架空の患者が8人表示されている"></div>
+  </div>
+</div>
+
+<section id="why">
+  <div class="w">
+    <p class="eyebrow">PROBLEM &amp; SOLUTION</p>
+    <h2>「それらしいデータ」を、毎回手で作っていませんか</h2>
+    <p class="intro">表計算ソフトで「山田 太郎」を100行コピーしたり、本番のデータを伏せ字にしたりするのは手間がかかり、漏えいのもとにもなります。samplegen なら、表の定義を渡すだけで、日本の業務でそのまま見せられるデータができます。</p>
+    <div class="split">
+      <ul class="pains">
+        <li><span class="p">デモ環境が空っぽで、画面がさみしい</span><span class="arr" aria-hidden="true">→</span><span class="s">DB の定義を読んで、表ごとに入れる</span></li>
+        <li><span class="p">「山田 太郎」ばかりで、一覧の見え方が分からない</span><span class="arr" aria-hidden="true">→</span><span class="s">いろいろな氏名・会社・住所が並ぶ</span></li>
+        <li><span class="p">フリガナと氏名、年齢と生年月日が合わない</span><span class="arr" aria-hidden="true">→</span><span class="s">1行を1人の人物として、食い違わずに作る</span></li>
+        <li><span class="p">営業資料の画面写真に、本物の名前を写せない</span><span class="arr" aria-hidden="true">→</span><span class="s">架空の値だけ。「（見本）」も付けられる</span></li>
+        <li><span class="p">人によってテストデータが違い、話がかみ合わない</span><span class="arr" aria-hidden="true">→</span><span class="s">--seed で毎回まったく同じデータに</span></li>
+      </ul>
+      <figure class="photo">
+        <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?ixid=NHwxMjA3fDA&amp;ixlib=rb-4.1.0&amp;w=1200&amp;q=70&amp;auto=format&amp;fit=crop" width="1200" height="900" loading="lazy" alt="机を囲んでノートパソコンで作業するチーム">
+        <figcaption>Photo by <a href="https://unsplash.com/@anniespratt?utm_source=samplegen&amp;utm_medium=referral">Annie Spratt</a> on <a href="https://unsplash.com/photos/sittin-people-beside-table-inside-room-hCb3lIB8L8E?utm_source=samplegen&amp;utm_medium=referral">Unsplash</a></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="uses">
+  <div class="w">
+    <p class="eyebrow">USE CASES</p>
+    <h2>こんな場面で使えます</h2>
+    <div class="grid">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>デモ環境の準備</h3><p>お客様に見せる環境に、患者・社員・顧客・注文などをまとめて入れる。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><h3>件数の多いときの確認</h3><p><code>-n 100000</code> で大量の行を作り、一覧の表示速度やページ送りを確かめる。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></div><h3>資料・マニュアルの画面写真</h3><p>本物の個人情報を写さずに、営業資料や操作説明書の画面を撮る。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div><h3>CSV 取り込みのテスト</h3><p>UTF-8（BOM 付き）と Shift_JIS、半角カナや和暦など、取り込みでつまずきやすいデータを作る。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><h3>初期データ（seed）の作成</h3><p>MySQL・PostgreSQL の CREATE TABLE 文から、外部キーの順に並んだ INSERT 文を作る。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 1.5 2.7 3 6 3s6-1.5 6-3V9"/></svg></div><h3>研修・教材</h3><p>SQL の練習や新人研修に、実在の人が出てこない練習用データを配る。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="w">
+    <p class="eyebrow">FEATURES</p>
+    <h2>特長</h2>
+    <div class="grid">
+      <div class="card"><h3>つじつまが合う</h3><p>氏名・フリガナ・性別・メール、住所と都道府県、生年月日と年齢と和暦が、1人の人物として食い違わない。</p></div>
+      <div class="card"><h3>DB の定義を読む</h3><p>列名と型から種類を推測。外部キー・UNIQUE・<code>CHECK (… IN (…))</code> の制約も守る。</p></div>
+      <div class="card"><h3>MySQL・PostgreSQL にも</h3><p><code>mysqldump --no-data</code> や <code>pg_dump --schema-only</code> の出力から INSERT 文を作る。</p></div>
+      <div class="card"><h3>本番を守る</h3><p><code>--write</code> を付けるまで入れない。データのある表には、指定しない限り触らない。</p></div>
+      <div class="card"><h3>日本の業務向け</h3><p>フリガナ、ひらがな、半角カナ、和暦、郵便番号、病棟、診療科、「株式会社」の前後など。</p></div>
+      <div class="card"><h3>実在と重なりにくい</h3><p>example.com のメール、0000 局の電話番号、000 番台の郵便番号、「見本町」などの架空の町名。</p></div>
+      <div class="card"><h3>同じデータを再現</h3><p><code>--seed</code> と <code>--today</code> を付けると、誰がいつ作っても同じ結果になる。</p></div>
+      <div class="card"><h3>いろいろな形式</h3><p>CSV・TSV・JSON・JSON Lines・SQL・Markdown の表。100万行まで、少しずつ書き出す。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="w">
+    <p class="eyebrow">HOW IT WORKS</p>
+    <h2>使い方は「選ぶ → 見る → 出す」</h2>
+    <p class="intro"><code>-o</code> や <code>--write</code> を付けるまでは、画面に見本を表示するだけです。中身を確かめてから書き出せます。</p>
+    <div class="scroll"><img class="flow" src="img/flow.svg" width="960" height="190" alt="1 選ぶ（用意された型・自分で決めた列・SQLite の DB・CREATE TABLE 文）→ 2 見る（まず見本が表示される。DB もファイルもまだ変わらない）→ 3 出す（CSV・TSV・JSON・SQL などのファイル、または --write で DB へ直接）"></div>
+
+    <div class="mode">
+      <div>
+        <span class="tag">--preset</span>
+        <h3>用意された型で作る</h3>
+        <p>患者・職員・顧客・注文・利用者・商品・予約の7種類。行数と出力先を決めるだけです。</p>
+        <div class="code"><pre><code>samplegen --preset staff -n 1000 -o staff.csv
+<span class="c"># Excel 向けの Shift_JIS</span>
+samplegen --preset patients --encoding cp932 -o patients.csv</code></pre></div>
+      </div>
+      <div class="imgwrap"><img class="shot" src="img/file.png" width="974" height="348" loading="lazy" alt="samplegen --preset staff -n 1000 -o staff.csv の実行画面。1000 行を書き出しました と表示され、職員番号・氏名・フリガナ・部署・役職・メール・入職日・内線の先頭3行が見える"></div>
+    </div>
+
+    <div class="mode">
+      <div>
+        <span class="tag">--columns</span>
+        <h3>列を自分で決める</h3>
+        <p><code>列名:種類</code> をカンマでつなぎます。種類を省くと列名から推測します。</p>
+        <div class="code"><pre><code>samplegen --columns "番号:id,氏名,フリガナ,状態:choice(受付|完了),受付日:date(-30..today)"</code></pre></div>
+        <ul>
+          <li><code>備考:memo?</code> … 末尾の <code>?</code> でときどき空にする</li>
+          <li><code>担当医:name#2</code> … 同じ行の「別の人」にする</li>
+          <li><code>--columns @columns.txt</code> … 定義をファイルから読む</li>
+        </ul>
+      </div>
+      <div class="imgwrap"><img class="shot" src="img/columns.png" width="830" height="432" loading="lazy" alt="会社・担当・和暦・区分の4列を指定した実行画面。株式会社見本商事のような架空の会社名、氏名、平成や昭和の和暦の日付、新規か継続が並ぶ"></div>
+    </div>
+
+    <div class="mode">
+      <div>
+        <span class="tag">--db</span>
+        <h3>SQLite の DB に入れる</h3>
+        <p>表の定義（列名・型・外部キー・UNIQUE・CHECK）を読み、空の表に入れます。</p>
+        <div class="code"><pre><code><span class="c"># まず見本を表示（DB は変わらない）</span>
+samplegen --db app.db -n 50
+<span class="c"># よければ実際に入れる</span>
+samplegen --db app.db -n 50 --write
+<span class="c"># 列の種類を指定する</span>
+samplegen --db app.db --set "status=choice(受付|完了)" --write</code></pre></div>
+        <ul>
+          <li>外部キーの参照先を先に作り、そこにある値から選ぶ</li>
+          <li>途中で失敗したら、すべて取り消す</li>
+        </ul>
+      </div>
+      <div class="imgwrap"><img class="shot" src="img/db.png" width="875" height="628" loading="lazy" alt="samplegen --db app.db -n 50 の実行画面。staff と reports の2つの表について、列ごとの種類（staff_no=id、name=name、status=choice(下書き|提出|確認済) など）と先頭3行が表示され、最後に まだ入れていません。この内容でよければ --write を付けてください と出ている"></div>
+    </div>
+
+    <div class="mode">
+      <div>
+        <span class="tag">--schema</span>
+        <h3>CREATE TABLE 文から INSERT 文を作る</h3>
+        <p>MySQL・PostgreSQL の DB には、表の定義を書き出して渡します。外部キーの順に並んだ INSERT 文ができます。</p>
+        <div class="code"><pre><code>mysqldump --no-data mydb &gt; schema.sql
+samplegen --schema schema.sql -n 100 -o seed.sql
+mysql mydb &lt; seed.sql</code></pre></div>
+        <ul>
+          <li><code>AUTO_INCREMENT</code>・<code>ENUM</code>・<code>ENGINE=…</code>（MySQL）</li>
+          <li><code>SERIAL</code>・<code>::text</code>・<code>= ANY (ARRAY[…])</code>・<code>ALTER TABLE … ADD CONSTRAINT</code>（PostgreSQL）</li>
+        </ul>
+      </div>
+      <div class="imgwrap"><img class="shot" src="img/schema.png" width="760" height="628" loading="lazy" alt="samplegen --schema shop.sql -n 100 -o seed.sql の実行画面。MySQL の members 表（gender=sex(男|女)）と orders 表（status=choice(受付|発送済|完了)）の先頭3行が表示され、書き出しました: seed.sql と出ている"></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="w">
+    <p class="eyebrow">GET STARTED</p>
+    <h2>はじめる</h2>
+    <p class="intro">必要なのは Python 3.8 以上だけです。Windows では <code>python3</code> を <code>python</code> か <code>py</code> に読み替えてください。</p>
+    <div class="install">
+      <div class="card">
+        <h3>1. ファイルを置くだけ（おすすめ）</h3>
+        <p>本体は <code>samplegen.py</code> の1ファイルです。</p>
+        <div class="code"><pre><code>curl -O https://raw.githubusercontent.com/monou-jp/samplegen/main/samplegen.py
+python3 samplegen.py --preset patients</code></pre></div>
+      </div>
+      <div class="card">
+        <h3>2. コマンドとして入れる</h3>
+        <p>どこからでも <code>samplegen</code> で呼び出せます。</p>
+        <div class="code"><pre><code>python3 -m pip install git+https://github.com/monou-jp/samplegen
+samplegen --preset patients</code></pre></div>
+        <p class="note">pipx を使うなら <code>pipx install git+https://github.com/monou-jp/samplegen</code></p>
+      </div>
+    </div>
+    <h3 style="margin-top:2rem">サンプルの DB で試す</h3>
+    <p class="intro" style="margin-bottom:.5rem">リポジトリの <code>examples/</code> に、小さな診療所アプリの表の定義が入っています。</p>
+    <div class="code"><pre><code>git clone https://github.com/monou-jp/samplegen.git
+cd samplegen
+python3 -c "import sqlite3; sqlite3.connect('clinic.db').executescript(open('examples/clinic.sql', encoding='utf-8').read())"
+python3 samplegen.py --db clinic.db -n 30           <span class="c"># 見本を表示</span>
+python3 samplegen.py --db clinic.db -n 30 --write   <span class="c"># 実際に入れる</span></code></pre></div>
+  </div>
+</section>
+
+<section id="types">
+  <div class="w">
+    <p class="eyebrow">REFERENCE</p>
+    <h2>使える種類</h2>
+    <p class="intro"><code>--columns</code> と <code>--set</code> で使えます。一覧は <code>samplegen --types</code> でも出せます。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>種類</th><th>内容</th><th>例</th></tr></thead>
+      <tbody>
+        <tr><td><code>id(桁)</code> / <code>seq(開始)</code></td><td>0埋めの連番 / 数値の連番</td><td>00001 / 1</td></tr>
+        <tr><td><code>name</code> / <code>sei</code> / <code>mei</code> / <code>romaji</code></td><td>氏名 / 姓 / 名 / ローマ字</td><td>佐藤 花子 / Hanako Sato</td></tr>
+        <tr><td><code>kana</code> / <code>sei_kana</code> / <code>mei_kana</code> / <code>hira</code> / <code>halfkana</code></td><td>フリガナ</td><td>サトウ ハナコ / さとう はなこ / ｻﾄｳ ﾊﾅｺ</td></tr>
+        <tr><td><code>sex(男|女)</code></td><td>性別（名前と合う）</td><td>女</td></tr>
+        <tr><td><code>birth</code> / <code>wareki</code> / <code>wareki(short)</code> / <code>age</code></td><td>生年月日 / 和暦 / 年齢</td><td>1985-04-12 / 昭和60年4月12日 / S60.4.12 / 41</td></tr>
+        <tr><td><code>zip</code> / <code>pref</code> / <code>city</code> / <code>address</code></td><td>郵便番号 / 都道府県 / 市区町村 / 住所</td><td>000-1234 / 京都府京都市中京区見本町1-2-3</td></tr>
+        <tr><td><code>mobile</code> / <code>tel</code></td><td>携帯 / 固定電話（0000 局）</td><td>090-0000-1234 / 03-0000-5678</td></tr>
+        <tr><td><code>email</code> / <code>login</code> / <code>url</code></td><td>メール / ログイン名 / URL</td><td>sato.hanako1@example.com</td></tr>
+        <tr><td><code>company</code> / <code>dept</code> / <code>job</code></td><td>会社 / 部署 / 役職</td><td>株式会社見本商事 / 総務部 / 課長</td></tr>
+        <tr><td><code>ward</code> / <code>med_dept</code></td><td>病棟 / 診療科</td><td>3階東病棟 / 内科</td></tr>
+        <tr><td><code>item</code> / <code>title</code> / <code>memo</code></td><td>品名 / 件名 / 文章</td><td>コピー用紙 / 設備点検について</td></tr>
+        <tr><td><code>int(1..100)</code> / <code>float(0..1)</code> / <code>price(100..5000)</code></td><td>整数 / 小数 / 金額（10円単位）</td><td>42 / 0.7 / 3280</td></tr>
+        <tr><td><code>date(-30..today)</code> / <code>datetime</code> / <code>time(09:00..17:30)</code></td><td>日付 / 日時 / 時刻。範囲は 2026-01-01・today・-30・+1y で書ける</td><td>2026-05-01 14:35:12</td></tr>
+        <tr><td><code>choice(A|B|C)</code> / <code>const(値)</code> / <code>bool</code> / <code>null</code></td><td>候補から選ぶ / 固定値 / 0か1 / 空</td><td></td></tr>
+        <tr><td><code>uuid</code> / <code>dummyhash</code></td><td>UUID / どのパスワードとも一致しない値</td><td>DUMMY-3f2a…</td></tr>
+        <tr><td><code>種類?</code> / <code>種類#2</code></td><td>ときどき空にする / 同じ行の別の人</td><td><code>memo?</code> / <code>name#2</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">出力: <code>.csv</code>（既定は Excel で開ける UTF-8 BOM 付き）・<code>.tsv</code>・<code>.json</code>・<code>.jsonl</code>・<code>.sql</code>・<code>.md</code>。オプションの一覧は <a href="https://github.com/monou-jp/samplegen#オプションの一覧">README</a> を見てください。</p>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="w">
+    <div class="split">
+      <div>
+        <p class="eyebrow">SAFETY</p>
+        <h2>本番を壊さないための仕組み</h2>
+        <p class="intro">テストデータを作るツールが、大事なデータを壊しては本末転倒です。samplegen は「迷ったら止める」ように作っています。</p>
+      </div>
+      <figure class="photo">
+        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixid=NHwxMjA3fDA&amp;ixlib=rb-4.1.0&amp;w=1200&amp;q=70&amp;auto=format&amp;fit=crop" width="1200" height="900" loading="lazy" alt="コードが表示されたノートパソコンが置かれた机">
+        <figcaption>Photo by <a href="https://unsplash.com/@cgower?utm_source=samplegen&amp;utm_medium=referral">Christopher Gower</a> on <a href="https://unsplash.com/photos/a-macbook-with-lines-of-code-on-its-screen-on-a-busy-desk-m_HRfLhgABo?utm_source=samplegen&amp;utm_medium=referral">Unsplash</a></figcaption>
+      </figure>
+    </div>
+    <ul class="safe" style="margin-top:2rem">
+      <li><b>見本表示が既定</b><code>--write</code> を付けるまで DB を変えません。</li>
+      <li><b>データのある表は守る</b><code>--table</code> と <code>--append</code> を両方指定しない限り、触りません。</li>
+      <li><b>すべてか、何もしないか</b>1つのトランザクションで入れ、失敗したら取り消します。</li>
+      <li><b>DB ファイルは上書きしない</b>出力先が DB や入力のファイルなら止めます。書き出しは一時ファイル経由です。</li>
+      <li><b>CSV インジェクション対策</b><code>=</code> や <code>@</code> で始まる値は、数式として動かないよう <code>'</code> を付けます。</li>
+      <li><b>実在と重なりにくい値</b>example.com、0000 局、000 番台の郵便番号、架空の町名を使います。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="w">
+    <p class="eyebrow">FAQ</p>
+    <h2>よくある質問</h2>
+    <details><summary>実在の人と同じ名前になることはありますか？</summary><div><p>あります。氏名は、よくある姓と名の組み合わせだからです。気になる場面では <code>--mark</code> を付けると、名前の後ろに「（見本）」が付きます（<code>--mark "(テスト)"</code> のように文字も変えられます）。住所は、都道府県と市区町村は実在、その先の町名は架空です。</p></div></details>
+    <details><summary>MySQL や PostgreSQL に直接入れられますか？</summary><div><p>直接つなげるのは SQLite だけです。ほかの DB は、<code>mysqldump --no-data</code> や <code>pg_dump --schema-only</code> で表の定義を書き出し、<code>--schema</code> で INSERT 文を作って流し込んでください。PostgreSQL では、入れたあとに <code>SELECT setval(…)</code> で連番を進めてください。</p></div></details>
+    <details><summary>Excel で開くと文字化けします</summary><div><p>CSV は既定で UTF-8（BOM 付き）なので、たいていの Excel はそのまま開けます。古い環境や、Shift_JIS しか読めないシステムに取り込むときは <code>--encoding cp932</code> を付けてください。</p></div></details>
+    <details><summary>同じ行の「患者」と「担当医」が同じ名前になります</summary><div><p>1行は1人の人物として作るので、<code>name</code> はすべて同じ人を指します。別の人にしたい列は <code>担当医:name#2</code> のように <code>#2</code> を付けてください。<code>--db</code> では <code>--set doctor_name=name#2</code> と指定します。</p></div></details>
+    <details><summary>列の種類が思ったとおりに推測されません</summary><div><p><code>--db</code> を付けて見本を表示すると、列ごとに選んだ種類（<code>status=choice(…)</code> など）が出ます。違うときは <code>--set 列=種類</code>、表を絞るなら <code>--set 表.列=種類</code> で指定してください。</p></div></details>
+    <details><summary>Faker などのライブラリとの違いは？</summary><div><p>samplegen は、ライブラリではなくコマンドです。プログラムを書かずに、表の定義から直接データを作れます。日本語の氏名・フリガナ・和暦・住所の食い違いをなくすことと、本番の DB を壊さないことに力を入れています。1ファイルで、ほかのライブラリも要りません。</p></div></details>
+    <details><summary>商用で使えますか？</summary><div><p>はい。BSD 3-Clause License です。著作権表示とライセンス文を残せば、改変・再配布・商用利用ができます。</p></div></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="w">
+    <div>
+      <p><strong>samplegen</strong> — テーブル定義から、日本語のダミーデータを作るツール</p>
+      <p>BSD 3-Clause License / 制作: <a href="https://monou.jp">門王</a></p>
+    </div>
+    <div>
+      <p><a href="https://github.com/monou-jp/samplegen">GitHub</a> · <a href="https://github.com/monou-jp/samplegen/issues">不具合の報告</a> · <a href="https://github.com/monou-jp/samplegen/blob/main/CHANGELOG.md">変更履歴</a></p>
+      <p>写真: <a href="https://unsplash.com/?utm_source=samplegen&amp;utm_medium=referral">Unsplash</a>（Annie Spratt、Christopher Gower）</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll(".code").forEach(function (box) {
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "copy"; b.textContent = "コピー";
+  b.addEventListener("click", function () {
+    var text = Array.prototype.map.call(box.querySelector("code").childNodes, function (n) {
+      return n.nodeType === 1 && n.classList.contains("c") ? "" : n.textContent;
+    }).join("").replace(/[ \t]+$/gm, "").replace(/\n{2,}/g, "\n").trim();
+    var done = function () { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "コピー"; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+  });
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

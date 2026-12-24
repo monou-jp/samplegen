@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8">
+<!-- docs/img/ogp.png の元。python scripts/make_screenshots.py ogp で PNG にする -->
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:#0b5c7a;color:#fff;font-family:"Noto Sans JP","Yu Gothic UI",sans-serif;display:grid;grid-template-columns:560px 1fr;align-items:center;padding:0 64px;gap:40px}
+h1{margin:0;font:700 84px/1 Consolas,"Cascadia Mono",monospace;letter-spacing:-1px}
+p{margin:22px 0 0;font-size:34px;line-height:1.45;font-weight:700}
+small{display:block;margin-top:26px;font-size:22px;opacity:.85;font-weight:400}
+.t{background:#16222c;border-radius:16px;padding:22px 24px;font:21px/40px "BIZ UDGothic",monospace;color:#dfe8ee;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre}
+.t b{color:#6fd39a}.t i{font-style:normal;color:#7f93a2}
+</style>
+<div><h1>samplegen</h1><p>テーブル定義から、<br>日本語のダミーデータを作る</p><small>Python 1ファイル・追加ライブラリ不要</small></div>
+<div class="t"><b>$</b> samplegen --preset patients
+
+  氏名         フリガナ        性別  年齢
+  <i>-----------  --------------  ----  ----</i>
+  加藤 愛      カトウ アイ     女    19
+  伊藤 智子    イトウ トモコ   女    53
+  石井 茂      イシイ シゲル   男    36
+  前田 誠      マエダ マコト   男    61</div>

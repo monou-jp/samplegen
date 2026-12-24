@@ -4,16 +4,33 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "samplegen"
-version = "1.0.0"
+version = "1.1.0"
 description = "テーブル定義から、日本語のダミーデータを作るツール"
 readme = "README.md"
-requires-python = ">=3.7"
+requires-python = ">=3.8"
+license = { text = "BSD-3-Clause" }
 authors = [{ name = "門王" }]
+keywords = ["dummy data", "test data", "fake data", "japanese", "sqlite", "csv", "seed", "ダミーデータ", "テストデータ"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: BSD License",
+    "Natural Language :: Japanese",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Database",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Utilities",
+]
 dependencies = []
 
 [project.urls]
 Homepage = "https://monou-jp.github.io/samplegen/"
 Repository = "https://github.com/monou-jp/samplegen"
+Issues = "https://github.com/monou-jp/samplegen/issues"
+Changelog = "https://github.com/monou-jp/samplegen/blob/main/CHANGELOG.md"
 
 [project.scripts]
 samplegen = "samplegen:main"
